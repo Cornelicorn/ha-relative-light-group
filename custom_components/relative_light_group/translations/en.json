@@ -192,6 +192,9 @@
     },
     "empty_group": {
       "message": "The group {group} cannot be left empty."
+    },
+    "group_loop_detected": {
+      "message": "{entity_id} contains itself through its members. Remove this loop of groups."
     }
   }
 }

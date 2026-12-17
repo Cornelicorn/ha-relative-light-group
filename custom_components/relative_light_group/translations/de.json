@@ -192,6 +192,9 @@
     },
     "empty_group": {
       "message": "Die Gruppe {group} darf nicht leer sein."
+    },
+    "group_loop_detected": {
+      "message": "{entity_id} enthält sich über seine Mitglieder selbst. Entfernen Sie diese Schleife aus Gruppen."
     }
   }
 }

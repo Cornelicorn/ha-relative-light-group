@@ -192,6 +192,9 @@
     },
     "empty_group": {
       "message": "Le groupe {group} ne peut pas être vide."
+    },
+    "group_loop_detected": {
+      "message": "{entity_id} se contient lui-même via ses membres. Supprimez cette boucle de groupes."
     }
   }
 }

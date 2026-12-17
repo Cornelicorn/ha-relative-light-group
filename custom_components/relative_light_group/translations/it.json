@@ -192,6 +192,9 @@
     },
     "empty_group": {
       "message": "Il gruppo {group} non può rimanere vuoto."
+    },
+    "group_loop_detected": {
+      "message": "{entity_id} contiene sé stesso tramite i suoi membri. Rimuovi questo ciclo di gruppi."
     }
   }
 }

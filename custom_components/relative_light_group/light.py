@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import asyncio
 from collections import Counter, deque
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import datetime
 import itertools
@@ -83,6 +86,7 @@ from .const import (
     DEFAULT_DEBOUNCE_ENABLED,
     DEFAULT_DEBOUNCE_TIME,
     DEFAULT_MEMBER_DIAGNOSTICS,
+    DOMAIN,
 )
 from .entity import GroupEntity
 from .util import (
@@ -139,6 +143,13 @@ VALID_MEMBER_STATES = frozenset({STATE_ON, STATE_OFF})
 # How far a member's reported brightness may sit from the value the group sent
 # it and still count as that command (devices round to their own steps).
 COMMANDED_BRIGHTNESS_TOLERANCE = 3
+
+# Group commands this call is forwarding to members, as (entity ID, context ID).
+# Groups forward a command with the context they received it with, so a group
+# that gets its own command back while forwarding it sits in a loop of groups.
+_FORWARDED_COMMANDS: ContextVar[tuple[tuple[str, str], ...]] = ContextVar(
+    "relative_light_group_forwarded_commands", default=()
+)
 
 
 @dataclass(slots=True)
@@ -607,6 +618,28 @@ class RelativeLightGroup(GroupEntity, LightEntity):
         if self._context and self._context.id not in self._last_command_contexts:
             self._last_command_contexts.append(self._context.id)
 
+    @contextmanager
+    def _forwarding_command(self) -> Iterator[None]:
+        """Track the command being forwarded and refuse one that loops back."""
+        if self._context is None:
+            yield
+            return
+
+        command = (self.entity_id, self._context.id)
+        forwarded = _FORWARDED_COMMANDS.get()
+        if command in forwarded:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="group_loop_detected",
+                translation_placeholders={"entity_id": self.entity_id},
+            )
+
+        token = _FORWARDED_COMMANDS.set((*forwarded, command))
+        try:
+            yield
+        finally:
+            _FORWARDED_COMMANDS.reset(token)
+
     @callback
     def _async_sync_group_state(self, *, ignore_debounce: bool = False) -> None:
         """Refresh derived state and write it if the update succeeded."""
@@ -980,6 +1013,11 @@ class RelativeLightGroup(GroupEntity, LightEntity):
             raise err
 
     async def async_turn_on(self, **kwargs: Any) -> None:
+        """Forward the turn_on command to the members."""
+        with self._forwarding_command():
+            await self._async_turn_on(**kwargs)
+
+    async def _async_turn_on(self, **kwargs: Any) -> None:
         """Forward the turn_on command with relative brightness control.
 
         Behavior:
@@ -1131,6 +1169,11 @@ class RelativeLightGroup(GroupEntity, LightEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Forward the turn_off command to all lights in the light group."""
+        with self._forwarding_command():
+            await self._async_turn_off(**kwargs)
+
+    async def _async_turn_off(self, **kwargs: Any) -> None:
+        """Turn off the members, remembering what to restore on turn_on."""
         readiness = self._assess_command_readiness(SERVICE_TURN_OFF, {})
         self._prepare_command_execution(readiness)
         if readiness.optimistic_mode:

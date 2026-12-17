@@ -85,7 +85,7 @@ The integration registers four services under the `relative_light_group` domain.
 Common rules:
 
 - The target entity must belong to a loaded **Relative Light Group**. Any other targets are skipped (and the call fails if none of the targeted entities is a valid group).
-- Membership changes never create loops: a light that contains the group, directly or through other groups (Relative Light Groups and groups such as those of the Group helper), is rejected. The same rule is enforced when creating or editing a group from the UI.
+- Membership changes never create loops: a light that contains the group, directly or through other groups (Relative Light Groups and groups such as those of the Group helper), is rejected. The same rule is enforced when creating or editing a group from the UI. Should a loop still form, for example by adding a Relative Light Group to a Group helper group it contains, the group refuses commands that come back to it through the loop.
 - A group cannot be left empty.
 - All membership operations deduplicate while preserving the order you provided.
 - Calls are serialized per group (an internal lock per config entry) to avoid races between concurrent automations.
