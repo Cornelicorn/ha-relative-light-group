@@ -34,7 +34,7 @@
       "invalid_domain": "{entity_id} is not a light entity. Only entities from the 'light' domain are allowed.",
       "self_reference": "{entity_id} cannot be a member of itself.",
       "unknown_entity": "{entity_id} does not exist.",
-      "nested_relative_group": "{entity_id} belongs to another Relative Light Group; nesting is not supported.",
+      "group_loop": "{entity_id} contains this group, so adding it would create a loop: {loop}.",
       "empty_group": "The group must contain at least one light.",
       "invalid_entities": "One or more selected entities are invalid.",
       "invalid_brightness_strategy": "The selected brightness strategy is invalid."
@@ -72,7 +72,7 @@
       "invalid_domain": "{entity_id} is not a light entity. Only entities from the 'light' domain are allowed.",
       "self_reference": "{entity_id} cannot be a member of itself.",
       "unknown_entity": "{entity_id} does not exist.",
-      "nested_relative_group": "{entity_id} belongs to another Relative Light Group; nesting is not supported.",
+      "group_loop": "{entity_id} contains this group, so adding it would create a loop: {loop}.",
       "empty_group": "The group must contain at least one light.",
       "invalid_entities": "One or more selected entities are invalid.",
       "invalid_brightness_strategy": "The selected brightness strategy is invalid."
@@ -123,7 +123,7 @@
     },
     "add_lights": {
       "name": "Add lights to group",
-      "description": "Append one or more lights to the group's member list. Lights already in the group are ignored. Lights that belong to another Relative Light Group are rejected to prevent circular references.",
+      "description": "Append one or more lights to the group's member list. Lights already in the group are ignored. Lights that contain the group, directly or through other groups, are rejected to prevent loops.",
       "fields": {
         "entities": {
           "name": "Lights to add",
@@ -143,7 +143,7 @@
     },
     "set_lights": {
       "name": "Replace group lights",
-      "description": "Replace the group's member list with the provided lights. The list cannot be empty and cannot contain entities that belong to another Relative Light Group.",
+      "description": "Replace the group's member list with the provided lights. The list cannot be empty and cannot contain lights that contain the group, directly or through other groups.",
       "fields": {
         "entities": {
           "name": "Lights",
@@ -184,8 +184,8 @@
     "unknown_entity": {
       "message": "{entity_id} does not exist."
     },
-    "nested_relative_group": {
-      "message": "{entity_id} belongs to another Relative Light Group; nesting is not supported."
+    "group_loop": {
+      "message": "{entity_id} contains this group, so adding it would create a loop: {loop}."
     },
     "invalid_entities": {
       "message": "Invalid entities: {error}."

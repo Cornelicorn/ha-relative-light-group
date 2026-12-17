@@ -18,7 +18,7 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
-from homeassistant.const import CONF_ENTITIES
+from homeassistant.const import ATTR_ENTITY_ID, CONF_ENTITIES
 from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import (
@@ -119,6 +119,56 @@ def _entity_relative_light_group_entry(
 
 
 @callback
+def _group_member_ids(hass: HomeAssistant, entity_id: str) -> list[str]:
+    """Return the members of a group entity; empty for anything else.
+
+    Relative Light Groups are read from their config entry, so a group that is
+    not loaded still counts. Other groups, such as those of the Group helper,
+    are read from the `entity_id` attribute of their state.
+    """
+    config_entry = _entity_relative_light_group_entry(hass, entity_id)
+    if config_entry is not None:
+        members: Any = config_entry.options.get(CONF_ENTITIES, [])
+    elif (state := hass.states.get(entity_id)) is not None:
+        members = state.attributes.get(ATTR_ENTITY_ID)
+    else:
+        return []
+
+    if isinstance(members, str):
+        return [members]
+    if isinstance(members, (list, tuple)):
+        return [member for member in members if isinstance(member, str)]
+    return []
+
+
+@callback
+def find_group_loop(
+    hass: HomeAssistant, entity_id: str, group_entity_ids: set[str]
+) -> list[str] | None:
+    """Return how `entity_id` contains one of `group_entity_ids`, if it does.
+
+    The returned chain starts at `entity_id`, follows group membership and ends
+    at the entity of `group_entity_ids` it reaches. Making `entity_id` a member
+    of that group would close a loop.
+    """
+    parents: dict[str, str | None] = {entity_id: None}
+    pending = [entity_id]
+    while pending:
+        current = pending.pop()
+        for member in _group_member_ids(hass, current):
+            if member in parents:
+                continue
+            parents[member] = current
+            if member in group_entity_ids:
+                chain = [member]
+                while (parent := parents[chain[-1]]) is not None:
+                    chain.append(parent)
+                return chain[::-1]
+            pending.append(member)
+    return None
+
+
+@callback
 def validate_member_entities(
     hass: HomeAssistant,
     entity_ids: list[Any],
@@ -130,7 +180,8 @@ def validate_member_entities(
     - element is a string formatted as `light.<object>`,
     - entity exists either in the entity registry or in `hass.states`,
     - entity is not the target group itself (`own_entity_ids`),
-    - entity does not belong to another relative_light_group (anti-circularity),
+    - entity does not contain the target group, directly or through other
+      groups (no loops),
     - duplicates are removed (first occurrence kept).
 
     Raises `ServiceValidationError` with a translation key on the first failure.
@@ -175,11 +226,14 @@ def validate_member_entities(
                 translation_placeholders={"entity_id": eid},
             )
 
-        if _entity_relative_light_group_entry(hass, eid) is not None:
+        if own and (loop := find_group_loop(hass, eid, own)) is not None:
             raise ServiceValidationError(
                 translation_domain=DOMAIN,
-                translation_key="nested_relative_group",
-                translation_placeholders={"entity_id": eid},
+                translation_key="group_loop",
+                translation_placeholders={
+                    "entity_id": eid,
+                    "loop": " → ".join([loop[-1], *loop]),
+                },
             )
 
         deduped.append(eid)

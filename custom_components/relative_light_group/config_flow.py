@@ -178,7 +178,7 @@ async def _async_error_placeholders(
 async def _async_validate_entities(
     handler: SchemaCommonFlowHandler, user_input: dict[str, Any]
 ) -> dict[str, Any]:
-    """Reject members with invalid domain, self-references or nested groups.
+    """Reject members with invalid domain, self-references or loops of groups.
 
     Runs after the schema validates types/format. Maps validation errors to
     `SchemaFlowError` so the form re-renders with a localized error.

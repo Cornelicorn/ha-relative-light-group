@@ -96,8 +96,8 @@ add_lights:
   name: Add lights to group
   description: >-
     Append one or more lights to the group's member list. Lights already in the
-    group are ignored. Lights that belong to another Relative Light Group are
-    rejected to prevent circular references.
+    group are ignored. Lights that contain the group, directly or through other
+    groups, are rejected to prevent loops.
   target:
     entity:
       integration: relative_light_group
@@ -138,8 +138,8 @@ set_lights:
   name: Replace group lights
   description: >-
     Replace the group's member list with the provided lights. The list cannot
-    be empty and cannot contain entities that belong to another Relative Light
-    Group.
+    be empty and cannot contain lights that contain the group, directly or
+    through other groups.
   target:
     entity:
       integration: relative_light_group

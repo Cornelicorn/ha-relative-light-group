@@ -34,7 +34,7 @@
       "invalid_domain": "{entity_id} ist keine Licht-Entität. Es sind nur Entitäten der Domäne 'light' erlaubt.",
       "self_reference": "{entity_id} kann nicht Mitglied von sich selbst sein.",
       "unknown_entity": "{entity_id} existiert nicht.",
-      "nested_relative_group": "{entity_id} gehört zu einer anderen Relativen Lichtgruppe; Verschachtelung wird nicht unterstützt.",
+      "group_loop": "{entity_id} enthält diese Gruppe; das Hinzufügen würde eine Schleife bilden: {loop}.",
       "empty_group": "Die Gruppe muss mindestens ein Licht enthalten.",
       "invalid_entities": "Eine oder mehrere ausgewählte Entitäten sind ungültig.",
       "invalid_brightness_strategy": "Die ausgewählte Helligkeitsstrategie ist ungültig."
@@ -72,7 +72,7 @@
       "invalid_domain": "{entity_id} ist keine Licht-Entität. Es sind nur Entitäten der Domäne 'light' erlaubt.",
       "self_reference": "{entity_id} kann nicht Mitglied von sich selbst sein.",
       "unknown_entity": "{entity_id} existiert nicht.",
-      "nested_relative_group": "{entity_id} gehört zu einer anderen Relativen Lichtgruppe; Verschachtelung wird nicht unterstützt.",
+      "group_loop": "{entity_id} enthält diese Gruppe; das Hinzufügen würde eine Schleife bilden: {loop}.",
       "empty_group": "Die Gruppe muss mindestens ein Licht enthalten.",
       "invalid_entities": "Eine oder mehrere ausgewählte Entitäten sind ungültig.",
       "invalid_brightness_strategy": "Die ausgewählte Helligkeitsstrategie ist ungültig."
@@ -123,7 +123,7 @@
     },
     "add_lights": {
       "name": "Lichter zur Gruppe hinzufügen",
-      "description": "Fügt eines oder mehrere Lichter zur Mitgliederliste der Gruppe hinzu. Lichter, die bereits in der Gruppe sind, werden ignoriert. Lichter, die zu einer anderen Relativen Lichtgruppe gehören, werden abgelehnt, um zirkuläre Referenzen zu verhindern.",
+      "description": "Fügt eines oder mehrere Lichter zur Mitgliederliste der Gruppe hinzu. Lichter, die bereits in der Gruppe sind, werden ignoriert. Lichter, die die Gruppe direkt oder über andere Gruppen enthalten, werden abgelehnt, um Schleifen zu verhindern.",
       "fields": {
         "entities": {
           "name": "Lichter zum Hinzufügen",
@@ -143,7 +143,7 @@
     },
     "set_lights": {
       "name": "Lichter der Gruppe ersetzen",
-      "description": "Ersetzt die Mitgliederliste der Gruppe durch die angegebenen Lichter. Die Liste darf nicht leer sein und keine Entitäten enthalten, die zu einer anderen Relativen Lichtgruppe gehören.",
+      "description": "Ersetzt die Mitgliederliste der Gruppe durch die angegebenen Lichter. Die Liste darf nicht leer sein und keine Lichter enthalten, die die Gruppe direkt oder über andere Gruppen enthalten.",
       "fields": {
         "entities": {
           "name": "Lichter",
@@ -184,8 +184,8 @@
     "unknown_entity": {
       "message": "{entity_id} existiert nicht."
     },
-    "nested_relative_group": {
-      "message": "{entity_id} gehört zu einer anderen Relativen Lichtgruppe; Verschachtelung wird nicht unterstützt."
+    "group_loop": {
+      "message": "{entity_id} enthält diese Gruppe; das Hinzufügen würde eine Schleife bilden: {loop}."
     },
     "invalid_entities": {
       "message": "Ungültige Entitäten: {error}."

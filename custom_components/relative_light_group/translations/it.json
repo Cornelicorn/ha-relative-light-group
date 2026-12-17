@@ -34,7 +34,7 @@
       "invalid_domain": "{entity_id} non è un'entità luce. Sono ammesse solo entità del dominio 'light'.",
       "self_reference": "{entity_id} non può essere membro di se stesso.",
       "unknown_entity": "{entity_id} non esiste.",
-      "nested_relative_group": "{entity_id} appartiene a un altro Gruppo Luci Relativo; l'annidamento non è supportato.",
+      "group_loop": "{entity_id} contiene questo gruppo; aggiungerlo creerebbe un ciclo: {loop}.",
       "empty_group": "Il gruppo deve contenere almeno una luce.",
       "invalid_entities": "Una o più entità selezionate non sono valide.",
       "invalid_brightness_strategy": "La strategia di luminosità selezionata non è valida."
@@ -72,7 +72,7 @@
       "invalid_domain": "{entity_id} non è un'entità luce. Sono ammesse solo entità del dominio 'light'.",
       "self_reference": "{entity_id} non può essere membro di se stesso.",
       "unknown_entity": "{entity_id} non esiste.",
-      "nested_relative_group": "{entity_id} appartiene a un altro Gruppo Luci Relativo; l'annidamento non è supportato.",
+      "group_loop": "{entity_id} contiene questo gruppo; aggiungerlo creerebbe un ciclo: {loop}.",
       "empty_group": "Il gruppo deve contenere almeno una luce.",
       "invalid_entities": "Una o più entità selezionate non sono valide.",
       "invalid_brightness_strategy": "La strategia di luminosità selezionata non è valida."
@@ -123,7 +123,7 @@
     },
     "add_lights": {
       "name": "Aggiungi luci al gruppo",
-      "description": "Aggiunge una o più luci all'elenco dei membri del gruppo. Le luci già presenti vengono ignorate. Le luci che appartengono a un altro Gruppo Luci Relativo vengono rifiutate per evitare riferimenti circolari.",
+      "description": "Aggiunge una o più luci all'elenco dei membri del gruppo. Le luci già presenti vengono ignorate. Le luci che contengono il gruppo, direttamente o tramite altri gruppi, vengono rifiutate per evitare cicli.",
       "fields": {
         "entities": {
           "name": "Luci da aggiungere",
@@ -143,7 +143,7 @@
     },
     "set_lights": {
       "name": "Sostituisci le luci del gruppo",
-      "description": "Sostituisce l'elenco dei membri del gruppo con le luci fornite. L'elenco non può essere vuoto e non può contenere entità che appartengono a un altro Gruppo Luci Relativo.",
+      "description": "Sostituisce l'elenco dei membri del gruppo con le luci fornite. L'elenco non può essere vuoto e non può contenere luci che contengono il gruppo, direttamente o tramite altri gruppi.",
       "fields": {
         "entities": {
           "name": "Luci",
@@ -184,8 +184,8 @@
     "unknown_entity": {
       "message": "{entity_id} non esiste."
     },
-    "nested_relative_group": {
-      "message": "{entity_id} appartiene a un altro Gruppo Luci Relativo; l'annidamento non è supportato."
+    "group_loop": {
+      "message": "{entity_id} contiene questo gruppo; aggiungerlo creerebbe un ciclo: {loop}."
     },
     "invalid_entities": {
       "message": "Entità non valide: {error}."
