@@ -160,6 +160,21 @@ async def light_options_schema(
 LIGHT_CONFIG_SCHEMA = light_config_schema()
 
 
+# Key in a flow's state for the placeholders of the error its form shows.
+FLOW_STATE_ERROR_PLACEHOLDERS = "error_placeholders"
+
+
+async def _async_error_placeholders(
+    handler: SchemaCommonFlowHandler,
+) -> dict[str, str]:
+    """Return the placeholders of the error the form is about to show.
+
+    The frontend fills a form error's placeholders from the step's
+    description placeholders.
+    """
+    return handler.flow_state.pop(FLOW_STATE_ERROR_PLACEHOLDERS, {})
+
+
 async def _async_validate_entities(
     handler: SchemaCommonFlowHandler, user_input: dict[str, Any]
 ) -> dict[str, Any]:
@@ -187,6 +202,9 @@ async def _async_validate_entities(
             hass, list(entities), own_entity_ids
         )
     except ServiceValidationError as err:
+        handler.flow_state[FLOW_STATE_ERROR_PLACEHOLDERS] = dict(
+            err.translation_placeholders or {}
+        )
         raise SchemaFlowError(err.translation_key or "invalid_entities") from err
 
     if not validated:
@@ -206,6 +224,7 @@ CONFIG_FLOW = {
     "user": SchemaFlowFormStep(
         LIGHT_CONFIG_SCHEMA,
         validate_user_input=_async_validate_entities,
+        description_placeholders=_async_error_placeholders,
         preview="relative_light_group",
     ),
 }
@@ -214,6 +233,7 @@ OPTIONS_FLOW = {
     "init": SchemaFlowFormStep(
         light_options_schema,
         validate_user_input=_async_validate_entities,
+        description_placeholders=_async_error_placeholders,
         preview="relative_light_group",
     ),
 }
