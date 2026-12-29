@@ -38,8 +38,8 @@
       "invalid_domain": "{entity_id} ist keine Licht-Entität. Es sind nur Entitäten der Domäne 'light' erlaubt.",
       "self_reference": "{entity_id} kann nicht Mitglied von sich selbst sein.",
       "unknown_entity": "{entity_id} existiert nicht.",
-      "circular_reference": "Eine der ausgewählten Gruppen enthält diese Gruppe bereits, direkt oder über andere Gruppen.",
-      "shared_light": "Zwei Mitglieder steuern dasselbe Licht, das dadurch widersprüchliche Befehle erhielte. Entferne eines davon oder wähle Aufnehmen.",
+      "circular_reference": "{entity_id} enthält diese Gruppe bereits, direkt oder über andere Gruppen.",
+      "shared_light": "Mehr als ein Mitglied steuert {entity_id}, das dadurch widersprüchliche Befehle erhielte. Entferne eines davon oder wähle Aufnehmen.",
       "empty_group": "Die Gruppe muss mindestens ein Licht enthalten.",
       "invalid_entities": "Eine oder mehrere ausgewählte Entitäten sind ungültig.",
       "invalid_brightness_strategy": "Die ausgewählte Helligkeitsstrategie ist ungültig."
@@ -81,8 +81,8 @@
       "invalid_domain": "{entity_id} ist keine Licht-Entität. Es sind nur Entitäten der Domäne 'light' erlaubt.",
       "self_reference": "{entity_id} kann nicht Mitglied von sich selbst sein.",
       "unknown_entity": "{entity_id} existiert nicht.",
-      "circular_reference": "Eine der ausgewählten Gruppen enthält diese Gruppe bereits, direkt oder über andere Gruppen.",
-      "shared_light": "Zwei Mitglieder steuern dasselbe Licht, das dadurch widersprüchliche Befehle erhielte. Entferne eines davon oder wähle Aufnehmen.",
+      "circular_reference": "{entity_id} enthält diese Gruppe bereits, direkt oder über andere Gruppen.",
+      "shared_light": "Mehr als ein Mitglied steuert {entity_id}, das dadurch widersprüchliche Befehle erhielte. Entferne eines davon oder wähle Aufnehmen.",
       "empty_group": "Die Gruppe muss mindestens ein Licht enthalten.",
       "invalid_entities": "Eine oder mehrere ausgewählte Entitäten sind ungültig.",
       "invalid_brightness_strategy": "Die ausgewählte Helligkeitsstrategie ist ungültig."

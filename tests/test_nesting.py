@@ -114,6 +114,7 @@ async def test_circular_references_are_rejected(
             flow["flow_id"], {"entities": [*before, member]}
         )
         assert flow["errors"] == {"base": "circular_reference"}
+        assert flow["description_placeholders"] == {"entity_id": member}
 
     assert entry.options["entities"] == before
 

@@ -38,8 +38,8 @@
       "invalid_domain": "{entity_id} non è un'entità luce. Sono ammesse solo entità del dominio 'light'.",
       "self_reference": "{entity_id} non può essere membro di se stesso.",
       "unknown_entity": "{entity_id} non esiste.",
-      "circular_reference": "Uno dei gruppi selezionati contiene già questo gruppo, direttamente o tramite altri gruppi.",
-      "shared_light": "Due membri controllano la stessa luce, che riceverebbe comandi contrastanti. Rimuovine uno o scegli Assorbi.",
+      "circular_reference": "{entity_id} contiene già questo gruppo, direttamente o tramite altri gruppi.",
+      "shared_light": "Più di un membro controlla {entity_id}, che riceverebbe comandi contrastanti. Rimuovine uno o scegli Assorbi.",
       "empty_group": "Il gruppo deve contenere almeno una luce.",
       "invalid_entities": "Una o più entità selezionate non sono valide.",
       "invalid_brightness_strategy": "La strategia di luminosità selezionata non è valida."
@@ -81,8 +81,8 @@
       "invalid_domain": "{entity_id} non è un'entità luce. Sono ammesse solo entità del dominio 'light'.",
       "self_reference": "{entity_id} non può essere membro di se stesso.",
       "unknown_entity": "{entity_id} non esiste.",
-      "circular_reference": "Uno dei gruppi selezionati contiene già questo gruppo, direttamente o tramite altri gruppi.",
-      "shared_light": "Due membri controllano la stessa luce, che riceverebbe comandi contrastanti. Rimuovine uno o scegli Assorbi.",
+      "circular_reference": "{entity_id} contiene già questo gruppo, direttamente o tramite altri gruppi.",
+      "shared_light": "Più di un membro controlla {entity_id}, che riceverebbe comandi contrastanti. Rimuovine uno o scegli Assorbi.",
       "empty_group": "Il gruppo deve contenere almeno una luce.",
       "invalid_entities": "Una o più entità selezionate non sono valide.",
       "invalid_brightness_strategy": "La strategia di luminosità selezionata non è valida."

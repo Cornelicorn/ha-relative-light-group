@@ -38,8 +38,8 @@
       "invalid_domain": "{entity_id} n'est pas une entité lumineuse. Seules les entités du domaine 'light' sont autorisées.",
       "self_reference": "{entity_id} ne peut pas être membre de lui-même.",
       "unknown_entity": "{entity_id} n'existe pas.",
-      "circular_reference": "L'un des groupes sélectionnés contient déjà ce groupe, directement ou via d'autres groupes.",
-      "shared_light": "Deux membres contrôlent la même lumière, qui recevrait des commandes contradictoires. Retirez l'un d'eux ou choisissez Absorber.",
+      "circular_reference": "{entity_id} contient déjà ce groupe, directement ou via d'autres groupes.",
+      "shared_light": "Plusieurs membres contrôlent {entity_id}, qui recevrait des commandes contradictoires. Retirez l'un d'eux ou choisissez Absorber.",
       "empty_group": "Le groupe doit contenir au moins une lumière.",
       "invalid_entities": "Une ou plusieurs entités sélectionnées sont invalides.",
       "invalid_brightness_strategy": "La stratégie de luminosité sélectionnée est invalide."
@@ -81,8 +81,8 @@
       "invalid_domain": "{entity_id} n'est pas une entité lumineuse. Seules les entités du domaine 'light' sont autorisées.",
       "self_reference": "{entity_id} ne peut pas être membre de lui-même.",
       "unknown_entity": "{entity_id} n'existe pas.",
-      "circular_reference": "L'un des groupes sélectionnés contient déjà ce groupe, directement ou via d'autres groupes.",
-      "shared_light": "Deux membres contrôlent la même lumière, qui recevrait des commandes contradictoires. Retirez l'un d'eux ou choisissez Absorber.",
+      "circular_reference": "{entity_id} contient déjà ce groupe, directement ou via d'autres groupes.",
+      "shared_light": "Plusieurs membres contrôlent {entity_id}, qui recevrait des commandes contradictoires. Retirez l'un d'eux ou choisissez Absorber.",
       "empty_group": "Le groupe doit contenir au moins une lumière.",
       "invalid_entities": "Une ou plusieurs entités sélectionnées sont invalides.",
       "invalid_brightness_strategy": "La stratégie de luminosité sélectionnée est invalide."

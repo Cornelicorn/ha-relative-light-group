@@ -38,8 +38,8 @@
       "invalid_domain": "{entity_id} no es una entidad de luz. Solo se permiten entidades del dominio 'light'.",
       "self_reference": "{entity_id} no puede ser miembro de sí mismo.",
       "unknown_entity": "{entity_id} no existe.",
-      "circular_reference": "Uno de los grupos seleccionados ya contiene este grupo, directamente o a través de otros grupos.",
-      "shared_light": "Dos miembros controlan la misma luz, que recibiría órdenes contradictorias. Quita uno de ellos o elige Absorber.",
+      "circular_reference": "{entity_id} ya contiene este grupo, directamente o a través de otros grupos.",
+      "shared_light": "Más de un miembro controla {entity_id}, que recibiría órdenes contradictorias. Quita uno de ellos o elige Absorber.",
       "empty_group": "El grupo debe contener al menos una luz.",
       "invalid_entities": "Una o más entidades seleccionadas no son válidas.",
       "invalid_brightness_strategy": "La estrategia de brillo seleccionada no es válida."
@@ -81,8 +81,8 @@
       "invalid_domain": "{entity_id} no es una entidad de luz. Solo se permiten entidades del dominio 'light'.",
       "self_reference": "{entity_id} no puede ser miembro de sí mismo.",
       "unknown_entity": "{entity_id} no existe.",
-      "circular_reference": "Uno de los grupos seleccionados ya contiene este grupo, directamente o a través de otros grupos.",
-      "shared_light": "Dos miembros controlan la misma luz, que recibiría órdenes contradictorias. Quita uno de ellos o elige Absorber.",
+      "circular_reference": "{entity_id} ya contiene este grupo, directamente o a través de otros grupos.",
+      "shared_light": "Más de un miembro controla {entity_id}, que recibiría órdenes contradictorias. Quita uno de ellos o elige Absorber.",
       "empty_group": "El grupo debe contener al menos una luz.",
       "invalid_entities": "Una o más entidades seleccionadas no son válidas.",
       "invalid_brightness_strategy": "La estrategia de brillo seleccionada no es válida."

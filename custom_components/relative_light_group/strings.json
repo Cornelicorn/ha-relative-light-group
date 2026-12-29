@@ -38,8 +38,8 @@
       "invalid_domain": "{entity_id} is not a light entity. Only entities from the 'light' domain are allowed.",
       "self_reference": "{entity_id} cannot be a member of itself.",
       "unknown_entity": "{entity_id} does not exist.",
-      "circular_reference": "One of the selected groups already contains this group, directly or through other groups.",
-      "shared_light": "Two members control the same light, so it would get conflicting commands. Remove one of them or choose Absorb.",
+      "circular_reference": "{entity_id} already contains this group, directly or through other groups.",
+      "shared_light": "More than one member controls {entity_id}, so it would get conflicting commands. Remove one of them or choose Absorb.",
       "empty_group": "The group must contain at least one light.",
       "invalid_entities": "One or more selected entities are invalid.",
       "invalid_brightness_strategy": "The selected brightness strategy is invalid."
@@ -81,8 +81,8 @@
       "invalid_domain": "{entity_id} is not a light entity. Only entities from the 'light' domain are allowed.",
       "self_reference": "{entity_id} cannot be a member of itself.",
       "unknown_entity": "{entity_id} does not exist.",
-      "circular_reference": "One of the selected groups already contains this group, directly or through other groups.",
-      "shared_light": "Two members control the same light, so it would get conflicting commands. Remove one of them or choose Absorb.",
+      "circular_reference": "{entity_id} already contains this group, directly or through other groups.",
+      "shared_light": "More than one member controls {entity_id}, so it would get conflicting commands. Remove one of them or choose Absorb.",
       "empty_group": "The group must contain at least one light.",
       "invalid_entities": "One or more selected entities are invalid.",
       "invalid_brightness_strategy": "The selected brightness strategy is invalid."
