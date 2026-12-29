@@ -217,6 +217,9 @@
     "circular_reference": {
       "message": "{entity_id} enthält diese Gruppe bereits, direkt oder über andere Gruppen."
     },
+    "group_loop_detected": {
+      "message": "{entity_id} enthält sich über seine Mitglieder selbst. Entferne diese Schleife aus Gruppen."
+    },
     "shared_light": {
       "message": "Mehr als ein Mitglied steuert {entity_id}, das dadurch widersprüchliche Befehle erhielte. Entferne eines davon oder setze nested_groups auf absorb."
     },

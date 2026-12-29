@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 import pytest
@@ -11,7 +12,7 @@ from custom_components.relative_light_group.const import DOMAIN
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
 from .conftest import GROUP, FakeLight, SetupGroup
 
@@ -140,3 +141,58 @@ async def test_two_groups_may_share_an_inner_group(
     await _set_lights(hass, OUTER, ["light.middle", GROUP])
 
     assert outer.options["entities"] == ["light.middle", GROUP]
+
+
+async def test_loop_formed_by_a_native_group_is_refused(
+    hass: HomeAssistant, lights: list[FakeLight], setup_group: SetupGroup
+) -> None:
+    """A command that comes back through a loop is refused, not passed around."""
+    await setup_group(lights)
+    helper = await _add_group(hass, "helper", ["light.c"], "group")
+    await _set_lights(hass, GROUP, ["light.a", "light.b", "light.helper"])
+
+    # Editing the native group is not checked by this integration.
+    hass.config_entries.async_update_entry(
+        helper, options={**helper.options, "entities": ["light.c", GROUP]}
+    )
+    assert await hass.config_entries.async_reload(helper.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get("light.helper").attributes["entity_id"] == [
+        "light.c",
+        GROUP,
+    ]
+
+    async with asyncio.timeout(10):
+        with pytest.raises(HomeAssistantError) as err:
+            await hass.services.async_call(
+                "light", "turn_off", {"entity_id": GROUP}, blocking=True
+            )
+        await hass.async_block_till_done()
+    assert err.value.translation_key == "group_loop_detected"
+    assert err.value.translation_placeholders == {"entity_id": GROUP}
+    # The command still reached every light once.
+    assert not any(light.is_on for light in lights)
+
+    async with asyncio.timeout(10):
+        with pytest.raises(HomeAssistantError):
+            await hass.services.async_call(
+                "light", "turn_on", {"entity_id": GROUP}, blocking=True
+            )
+        await hass.async_block_till_done()
+    assert all(light.is_on for light in lights)
+
+
+async def test_one_call_to_a_group_and_its_inner_group_is_no_loop(
+    hass: HomeAssistant, lights: list[FakeLight], setup_group: SetupGroup
+) -> None:
+    """Both groups get the same context, each in its own branch of the call."""
+    await setup_group(lights)
+    await _add_group(hass, "outer", [GROUP])
+
+    await hass.services.async_call(
+        "light", "turn_off", {"entity_id": [OUTER, GROUP]}, blocking=True
+    )
+    await hass.async_block_till_done()
+
+    assert not any(light.is_on for light in lights)
+    assert hass.states.get(OUTER).state == "off"

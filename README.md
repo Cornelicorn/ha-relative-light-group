@@ -114,6 +114,7 @@ Things to know:
 - Groups from other integrations, such as Zigbee2MQTT or Hue, always count as one light.
 - The `entity_id` attribute lists the members you selected in both modes.
 - A `cascade` group that already had a light in two members keeps working and can still be edited, but no more can be added. The check applies to the group being edited, not to the groups that contain it.
+- A loop of groups can still form outside this integration, for example when a Home Assistant group inside a Relative Light Group is edited to contain that Relative Light Group. The group then refuses a command that comes back to it through the loop, instead of passing it around without end.
 
 ## Services
 
