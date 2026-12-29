@@ -342,6 +342,7 @@ class RelativeLightGroup(GroupEntity, LightEntity):
         # member reports apart from external changes.
         self._last_commanded_brightness: dict[str, int] = {}
         self._last_command_contexts: deque[str] = deque(maxlen=50)
+        self._last_command_context: Context | None = None
 
         self._debounce_enabled = debounce_enabled
         self._debounce_time = debounce_time
@@ -809,6 +810,7 @@ class RelativeLightGroup(GroupEntity, LightEntity):
             readiness.optimistic_brightness,
         )
 
+        self._last_command_context = self._context
         if self._context and self._context.id not in self._last_command_contexts:
             self._last_command_contexts.append(self._context.id)
 
@@ -853,26 +855,39 @@ class RelativeLightGroup(GroupEntity, LightEntity):
             self.async_write_ha_state()
 
     @callback
+    def _async_sync_after_command(self) -> None:
+        """Write the group state the last command settled on.
+
+        The write keeps that command's context, as members' updates from it do.
+        A parent group then still sees it as the outcome of its own command and
+        holds it back during its debounce window, even after Home Assistant
+        dropped the context (5 s) or another member update replaced it.
+        """
+        if self._last_command_context is not None:
+            self.async_set_context(self._last_command_context)
+        self._async_sync_group_state(ignore_debounce=True)
+
+    @callback
     def _async_schedule_post_command_sync(self) -> None:
         """Sync once after the current command has had time to settle."""
         if self._debounce_sync_unsub is not None:
             return
 
         if not self._debounce_enabled or self._debounce_time <= 0:
-            self._async_sync_group_state(ignore_debounce=True)
+            self._async_sync_after_command()
             return
 
         remaining = self._debounce_time / 1000 - (
             time.monotonic() - self._last_command_time
         )
         if remaining <= 0:
-            self._async_sync_group_state(ignore_debounce=True)
+            self._async_sync_after_command()
             return
 
         @callback
         def _sync(_dt: datetime) -> None:
             self._debounce_sync_unsub = None
-            self._async_sync_group_state(ignore_debounce=True)
+            self._async_sync_after_command()
 
         self._debounce_sync_unsub = async_call_later(self.hass, remaining, _sync)
 
@@ -1327,7 +1342,7 @@ class RelativeLightGroup(GroupEntity, LightEntity):
             if readiness.debounce_mode:
                 self._async_schedule_post_command_sync()
             else:
-                self._async_sync_group_state(ignore_debounce=True)
+                self._async_sync_after_command()
 
     async def _apply_relative_brightness(
         self, data: dict[str, Any], on_lights: list
@@ -1418,7 +1433,7 @@ class RelativeLightGroup(GroupEntity, LightEntity):
             if readiness.debounce_mode:
                 self._async_schedule_post_command_sync()
             else:
-                self._async_sync_group_state(ignore_debounce=True)
+                self._async_sync_after_command()
 
     @callback
     def _rebase_to_current_brightness(self, on_states: list[State]) -> None:

@@ -3,17 +3,20 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import timedelta
 import itertools
 from typing import Any
 
+from freezegun.api import FrozenDateTimeFactory
 import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
+    async_fire_time_changed,
     setup_test_component_platform,
 )
 
 from custom_components.relative_light_group.const import DOMAIN
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Context, HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.setup import async_setup_component
@@ -102,6 +105,23 @@ class Home:
             light._context_set = None
             light.async_write_ha_state()
             await self.settle()
+
+    async def report_rounded(self, difference: int) -> None:
+        """Report the lights that are on a little lower, as devices round levels.
+
+        Right after a command, the reports still carry its context.
+        """
+        for light in self.lights:
+            if light.is_on:
+                light._attr_brightness -= difference
+                light.async_write_ha_state()
+        await self.settle()
+
+    async def wait(self, freezer: FrozenDateTimeFactory, seconds: float) -> None:
+        """Let time pass, running what was scheduled for it."""
+        freezer.tick(timedelta(seconds=seconds))
+        async_fire_time_changed(self.hass)
+        await self.settle()
 
     @property
     def levels(self) -> list[int | str | None]:
@@ -460,3 +480,49 @@ async def test_outdated_event_does_not_undo_a_command(
     await home.off("c")
     assert home.levels == ["off"] * 4
     assert hass.states.get("light.c").state == "off"
+
+
+# --- Debounce
+
+
+async def test_inner_resync_is_held_back_by_the_outer_group(
+    hass: HomeAssistant, home: Home, freezer: FrozenDateTimeFactory
+) -> None:
+    """An inner group settling after 5 s still shows the outer group's command."""
+    await home.group("a", "l1", "l2", debounce_time=6000)
+    await home.group("b", "l3", "l4", debounce_time=6000)
+    await home.group("c", "a", "b", debounce_time=8000)
+    context = Context()
+    await hass.services.async_call(
+        "light",
+        "turn_on",
+        {"entity_id": "light.c", "brightness": 250},
+        blocking=True,
+        context=context,
+    )
+    await home.settle()
+    await home.report_rounded(9)
+
+    # The inner groups settle; the outer one is still in its window.
+    await home.wait(freezer, 6.5)
+    assert home.reported("c") == 250
+    assert hass.states.get("light.b").context.id == context.id
+
+    await home.wait(freezer, 2)
+    assert home.reported("c") < 250
+    assert hass.states.get("light.c").context.id == context.id
+
+
+async def test_ratios_survive_an_inner_resync_after_5_s(
+    home: Home, freezer: FrozenDateTimeFactory
+) -> None:
+    """Keeping ratios, a late inner re-sync is no manual change."""
+    await home.group("a", "l1", "l2", debounce_time=6000)
+    await home.group("b", "l3", "l4", debounce_time=6000)
+    await home.group("c", "a", "b", debounce_time=2000, remember_brightness=True)
+    await home.on("c", brightness=255)
+    await home.report_rounded(9)
+    await home.wait(freezer, 6.5)
+
+    await home.on("c", brightness=150)
+    assert_ratio(home.levels[0], home.levels[2], 2)
